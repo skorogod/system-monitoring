@@ -1,0 +1,78 @@
+alertmanager:
+  config:
+    global:
+      telegram_api_url: "https://api.telegram.org"
+    route:
+      receiver: telegram-alert
+      group_by: ['alertname', 'cluster', 'service']
+      repeat_interval: 1h
+      routes:
+        - match:
+            severity: critical
+          receiver: telegram-alert
+          continue: true
+    receivers:
+      - name: telegram-alert
+        telegram_configs:
+          - chat_id: -1002239410400
+            bot_token: 7448181984:AAEJAIRLK9hYAl_22Ca0YRAA1JRZHS7BVS0
+            api_url: "https://api.telegram.org"
+            send_resolved: true
+            parse_mode: html
+            template: |-
+              {{ define "telegram.default" }}
+              {{ range .Alerts }}
+              {{ if eq .Status "firing"}}&#x1F525<b>{{ .Status | toUpper }}</b>&#x1F525{{ else }}&#x2705<b>{{ .Status | toUpper }}</b>&#x2705{{ end }}
+              <b>{{ .Labels.alertname }}</b>
+              {{- if .Labels.severity }}
+              <b>Severity:</b> {{ .Labels.severity }}
+              {{- end }}
+              {{- if .Labels.cluster }}
+              <b>Cluster:</b> {{ .Labels.cluster }}
+              {{- end }}
+              {{- if .Labels.service }}
+              <b>Service:</b> {{ .Labels.service }}
+              {{- end }}
+              {{- if .Labels.instance}}
+              <b>Instance:</b> {{ .Labels.instance }}
+              {{- end }}
+              <b>Description:</b> {{ .Annotations.description }}
+              {{- end }}
+
+
+loki:
+  enabled: true
+  isDefault: true
+  authEnabled: false
+  url: http://{{(include "loki.serviceName" .)}}:{{ .Values.loki.service.port }}
+  spec:
+    readinessProbe:
+    httpGet:
+      path: /ready
+      port: http-metrics
+    initialDelaySeconds: 45
+  livenessProbe:
+    httpGet:
+      path: /ready
+      port: http-metrics
+    initialDelaySeconds: 45
+  datasource:
+    jsonData: "{}"
+    uid: ""
+
+promtail:
+  enabled: true
+  config:
+    logLevel: info
+    serverPort: 3101
+    clients:
+      - url: http://{{ .Release.Name }}:3100/loki/api/v1/push
+
+read:
+  replicas: 1
+backend:
+  replicas: 1
+write:
+  replicas: 1
+gateway:
+  replicas: 1

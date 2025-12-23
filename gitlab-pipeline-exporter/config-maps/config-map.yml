@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gitlab-pipeline-exporter-config
+  namespace: prometheus
+data:
+  gitlab-ci-pipelines-exporter.yml: |
+    gitlab:
+      url: https://gitlab.skorogod.ru
+      token: ${GITLAB_TOKEN}
+    projects:
+      - name: js-pro/telegram-client/telegram-client-back
+      - name: js-pro/telegram-client/telegram-client-front

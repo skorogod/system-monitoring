@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-job
+  namespace: prometheus
+  labels:
+    grafana_dashboard: gitlab-ci-job
+    release: prometheus
+data:
+  dashboard-job.json: |
+    {{- .Files.Get "../dashboards/dashboard_job.json" | toJson}}

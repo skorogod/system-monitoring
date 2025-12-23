@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-gitlab-pipeline-exporter
+  namespace: prometheus
+  labels:
+    service: service-gitlab-pipeline-exporter
+spec:
+  selector:
+    app: gitlab-pipeline-exporter
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: "TCP"

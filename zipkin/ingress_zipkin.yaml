@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: zipkin-ingress
+  namespace: observibility
+  annotations:
+    "cert-manager.io/cluster-issuer": "yc-clusterissuer"
+    "nginx.ingress.kubernetes.io/rewrite-target": "/"
+spec:
+  ingressClassName: "nginx"
+  tls:
+  - hosts:
+      - zipkin.skorogod.ru
+    secretName: zipkin-cert
+  rules:
+    - host: zipkin.skorogod.ru
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: service-zipkin
+              port:
+                number: 9411
+        
+
+  

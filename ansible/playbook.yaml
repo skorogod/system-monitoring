@@ -1,0 +1,10 @@
+---
+- name: Configure logging_label
+  hosts: gitlab
+  vars:
+    logging_label: gitlab
+    logging_ip: gitlab.skorogod.ru
+  become: true
+  remote_user: ubuntu
+  roles:
+    - promtail

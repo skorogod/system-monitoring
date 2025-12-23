@@ -1,0 +1,7 @@
+---
+- name: Load promtail unit and start it
+  systemd:
+    name: promtail
+    state: started
+    daemon_reload: true
+    enabled: true 

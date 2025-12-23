@@ -1,0 +1,35 @@
+---
+- name: Install unzip for unpacking archives 
+  apt:
+    name: unzip
+
+
+- name: Install promtail using wget and unzip it
+  shell:
+    chdir: /home/ubuntu
+    cmd: |
+      wget https://github.com/grafana/loki/releases/download/v2.8.8/promtail-linux-amd64.zip
+      unzip "promtail-linux-amd64.zip"  
+      chmod a+x "promtail-linux-amd64"
+      sudo mv ./promtail-linux-amd64 /usr/local/bin/promtail
+
+
+- name: Copy promtail configuration
+  template:
+    src: promtail.conf.j2
+    dest: /home/ubuntu/promtail-config.yml.tmp
+
+
+- name: Set $NODE_NAME in promtail-config.yml
+  environment:
+    NODE_NAME: "{{ logging_label }}"
+    NODE_IP: "{{ ansible_host }}"
+  shell:
+    chdir: /home/ubuntu
+    cmd: envsubst < promtail-config.yml.tmp > promtail-config.yml
+
+
+- name: Copy promtail.service (unit for systemd) to /etc/systemd/system folder
+  template:
+    src: promtail.service
+    dest: /etc/systemd/system/promtail.service

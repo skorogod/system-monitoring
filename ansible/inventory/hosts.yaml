@@ -1,0 +1,7 @@
+---
+gitlab:
+  hosts:
+    84.201.146.92:
+      logging_label: gitlab
+
+      

@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: gitlab-ci-pipeline-service-monitor
+  namespace: prometheus
+  labels:
+    release: prometheus
+spec:
+  endpoints:
+  - interval: 15s
+    targetPort: 8080
+    path: /metrics
+  namespaceSelector:
+    matchNames:
+    - prometheus
+  selector:
+    matchLabels:
+      service: service-gitlab-pipeline-exporter

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-environments
+  namespace: prometheus
+  labels:
+    grafana_dashboard: gitlab-ci-job
+    release: prometheus
+data:
+  abc.json: |
+    {{- .Files.Get "../dashboards/dashboard_environmets.json" | nindent 4}}

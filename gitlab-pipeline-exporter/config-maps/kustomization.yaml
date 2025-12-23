@@ -1,0 +1,9 @@
+configMapGenerator:
+- name: dashboard-gitlab-ci-environments
+  namespace: prometheus
+  options:
+    labels:
+      grafana_dashboard: "1"
+      release: prometheus
+  files:
+  - "./dashboards/dashboard_environments.json"

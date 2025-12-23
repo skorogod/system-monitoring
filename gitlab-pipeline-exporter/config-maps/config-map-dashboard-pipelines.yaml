@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-pipelines
+  namespace: prometheus
+  labels:
+    grafana_dashboard: gitlab-ci-pipelines
+    release: prometheus
+data:
+  dashboard-pipelines.json: |
+    {{- .Files.Get "../dashboards/dashboard_pipelines.json" | toJson | nindent 4}}

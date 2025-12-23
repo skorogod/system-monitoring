@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deploy-gitlab-pipeline-exporter
+  namespace: prometheus
+  labels:
+    app: gitlab-pipeline-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gitlab-pipeline-exporter
+  template:
+    metadata:
+      labels:
+        app: gitlab-pipeline-exporter
+    spec:
+      containers:
+      - name: gitlab-pipeline-exporter
+        image: docker.io/mvisonneau/gitlab-ci-pipelines-exporter:v0.5.2
+        ports:
+          - containerPort: 8080
+        env:
+          - name: GCPE_CONFIG
+            value: /etc/gitlab-ci-pipelines-exporter.yml
+          - name: GCPE_INTERNAL_MONITORING_LISTENER_ADDRESS
+            value: tcp://127.0.0.1:8082
+        volumeMounts:
+        - name: config
+          mountPath: /etc/gitlab-ci-pipelines-exporter.yml
+          subPath: gitlab-ci-pipelines-exporter.yml
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: gitlab-pipeline-exporter-config
